@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Попап — скидка на первый заказ</title>
+  <style>
+    :root {
+      --accent: #ff6b35;
+      --accent-dark: #e85520;
+      --ink: #1d2433;
+      --muted: #6b7280;
+      --bg: #f4f6fb;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+    }
+
+    /* Кнопка для демо-показа попапа */
+    .demo-open {
+      border: 0;
+      border-radius: 12px;
+      padding: 14px 22px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #fff;
+      background: var(--ink);
+      cursor: pointer;
+    }
+
+    /* Затемнение */
+    .popup-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.55);
+      backdrop-filter: blur(4px);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .25s ease, visibility .25s ease;
+      z-index: 9999;
+    }
+    .popup-overlay.is-open { opacity: 1; visibility: visible; }
+
+    /* Карточка */
+    .popup-card {
+      position: relative;
+      width: min(440px, 100%);
+      background: #fff;
+      border-radius: 20px;
+      padding: 38px 34px 30px;
+      text-align: center;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, .28);
+      transform: translateY(14px) scale(.97);
+      transition: transform .28s cubic-bezier(.2, .9, .3, 1.2);
+    }
+    .popup-overlay.is-open .popup-card { transform: translateY(0) scale(1); }
+
+    .popup-close {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      width: 32px;
+      height: 32px;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--muted);
+      font-size: 24px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .popup-close:hover { background: #f3f4f6; color: var(--ink); }
+
+    .popup-badge {
+      display: inline-block;
+      margin-bottom: 18px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(255, 107, 53, .12);
+      color: var(--accent-dark);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
+    .popup-title {
+      margin: 0 0 10px;
+      font-size: 28px;
+      line-height: 1.2;
+      font-weight: 800;
+    }
+
+    .popup-text {
+      margin: 0 0 24px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.55;
+    }
+
+    .popup-form { display: flex; flex-direction: column; gap: 10px; }
+
+    .popup-input {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1px solid #dfe3ea;
+      border-radius: 12px;
+      font-size: 15px;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .popup-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(255, 107, 53, .15);
+    }
+
+    .popup-submit {
+      width: 100%;
+      padding: 15px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .2s, transform .1s;
+    }
+    .popup-submit:hover { background: var(--accent-dark); }
+    .popup-submit:active { transform: scale(.98); }
+
+    .popup-hint {
+      margin: 14px 0 0;
+      font-size: 12px;
+      color: #9ca3af;
+    }
+
+    .popup-success {
+      display: none;
+      padding: 16px;
+      border-radius: 12px;
+      background: #ecfdf5;
+      color: #047857;
+      font-weight: 600;
+    }
+    .popup-form.is-done { display: none; }
+    .popup-success.is-done { display: block; }
+
+    @media (max-width: 480px) {
+      .popup-card { padding: 34px 22px 24px; }
+      .popup-title { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <button class="demo-open" id="demoOpen">Показать попап</button>
+
+  <div class="popup-overlay" id="popupOverlay" role="dialog" aria-modal="true" aria-labelledby="popupTitle">
+    <div class="popup-card">
+      <button class="popup-close" id="popupClose" aria-label="Закрыть">&times;</button>
+
+      <span class="popup-badge">Только для новых клиентов</span>
+      <h2 class="popup-title" id="popupTitle">Скидка на первый заказ</h2>
+      <p class="popup-text">Оставьте почту — пришлём промокод и расскажем, как его применить. Никакого спама.</p>
+
+      <form class="popup-form" id="popupForm">
+        <input class="popup-input" type="email" name="email" placeholder="Ваш e-mail" required />
+        <button class="popup-submit" type="submit">Получить скидку</button>
+      </form>
+      <div class="popup-success" id="popupSuccess">Готово! Промокод отправлен на вашу почту ✓</div>
+
+      <p class="popup-hint">Нажимая кнопку, вы соглашаетесь на получение писем</p>
+    </div>
+  </div>
+
+  <script>
+    const overlay = document.getElementById('popupOverlay');
+    const openBtn = document.getElementById('demoOpen');
+    const closeBtn = document.getElementById('popupClose');
+    const form = document.getElementById('popupForm');
+    const success = document.getElementById('popupSuccess');
+
+    function openPopup() {
+      overlay.classList.add('is-open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closePopup() {
+      overlay.classList.remove('is-open');
+      document.body.style.overflow = '';
+    }
+
+    openBtn.addEventListener('click', openPopup);
+    closeBtn.addEventListener('click', closePopup);
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) closePopup();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closePopup();
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      form.classList.add('is-done');
+      success.classList.add('is-done');
+      setTimeout(closePopup, 2200);
+    });
+
+    // Показ через 3 секунды при первом заходе (для демо)
+    setTimeout(() => {
+      if (!sessionStorage.getItem('popupShown')) {
+        openPopup();
+        sessionStorage.setItem('popupShown', '1');
+      }
+    }, 3000);
+  </script>
+</body>
+</html>

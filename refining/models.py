@@ -147,6 +147,7 @@ class ProductionBatch(models.Model):
         verbose_name='Добавил',
     )
     notes = models.TextField('Примечание', blank=True)
+    comment = models.CharField('Комментарий', max_length=200, blank=True)
     created_at = models.DateTimeField('Создано', auto_now_add=True)
 
     class Meta:

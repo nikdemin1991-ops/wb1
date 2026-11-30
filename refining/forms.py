@@ -92,7 +92,7 @@ class ProductionBatchForm(StyledFormMixin, forms.ModelForm):
         model = ProductionBatch
         fields = (
             'refinery', 'crude_oil', 'unit', 'product',
-            'input_volume', 'output_volume', 'produced_at', 'notes',
+            'input_volume', 'output_volume', 'produced_at', 'notes', 'comment',
         )
         labels = {
             'refinery': 'НПЗ',
