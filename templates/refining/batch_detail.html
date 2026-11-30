@@ -28,9 +28,8 @@
         <div class="detail-item"><span>Объём продукта</span><strong>{{ batch.output_volume|floatformat:2 }} т</strong></div>
         <div class="detail-item"><span>Выход продукта</span><strong><span class="badge badge-green">{{ batch.yield_percent|floatformat:2 }}%</span></strong></div>
         <div class="detail-item"><span>Добавил</span><strong>{{ batch.created_by|default:"система" }}</strong></div>
+        <div class="detail-item"><span>Примечание</span><strong>{{ batch.notes|default:"—" }}</strong></div>
+        <div class="detail-item"><span>Комментарий</span><strong>{{ batch.comment|default:"—" }}</strong></div>
     </div>
-    {% if batch.notes %}
-    <div class="card-body"><p class="muted">Примечание: {{ batch.notes|linebreaksbr }}</p></div>
-    {% endif %}
 </section>
 {% endblock %}
