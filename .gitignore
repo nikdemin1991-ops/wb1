@@ -6,3 +6,6 @@ __pycache__/
 *.zip
 *.log
 .DS_Store
+
+R_labs/
+popup_demo/
